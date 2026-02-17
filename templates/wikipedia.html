@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wikipedia Chatbot - Sentinel-Auth</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            font-size: 14px;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 240px;
+            background: #1e1e1e;
+            padding: 20px 15px;
+            border-right: 1px solid #333;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #333;
+            position: relative;
+            padding-right: 50px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: #4299E1;
+        }
+
+        .sidebar-header p {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .sidebar-toggle {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(66, 153, 225, 0.2);
+            border: 1px solid #4299E1;
+            color: #4299E1;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .sidebar-toggle:hover {
+            background: #4299E1;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: #ccc;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border: 1px solid transparent;
+            font-size: 13px;
+        }
+
+        .nav-item:hover {
+            background: #2a2a2a;
+            color: #fff;
+            border-color: #444;
+            transform: translateX(3px);
+        }
+
+        .nav-item.active {
+            background: #2a2a2a;
+            color: #4299E1;
+            border-left: 3px solid #4299E1;
+        }
+
+        .nav-icon {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            background: #1a1a1a;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+        }
+
+        /* Collapsed Sidebar Styles */
+        .sidebar.collapsed {
+            width: 70px;
+        }
+
+        .sidebar.collapsed .sidebar-header h2,
+        .sidebar.collapsed .sidebar-header p,
+        .sidebar.collapsed .nav-item span:not(.nav-icon) {
+            display: none;
+        }
+
+        .sidebar.collapsed .sidebar-header {
+            padding: 20px 10px;
+            text-align: center;
+        }
+
+        .sidebar.collapsed .nav-item {
+            padding: 12px;
+            text-align: center;
+            justify-content: center;
+            border-left: none;
+        }
+
+        .sidebar.collapsed .nav-item.active {
+            border-left: none;
+            background: rgba(66, 153, 225, 0.3);
+        }
+
+        .sidebar.collapsed .nav-item:hover {
+            transform: none;
+            background: #2a2a2a;
+        }
+
+        .chatbot-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #1e1e1e;
+            border-radius: 12px;
+            border: 1px solid #333;
+        }
+
+        .chatbot-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: #fff;
+            background: linear-gradient(45deg, #4299E1, #3182CE);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .chatbot-header p {
+            color: #ccc;
+            font-size: 1rem;
+        }
+
+        /* Chat Container */
+        .chat-container {
+            background: #1e1e1e;
+            border-radius: 12px;
+            border: 1px solid #333;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            background: #2a2a2a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #4299E1;
+            box-shadow: 0 0 0 2px rgba(66, 153, 225, 0.2);
+        }
+
+        .search-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #4299E1, #3182CE);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(66, 153, 225, 0.4);
+        }
+
+        /* Results Section */
+        .results-section {
+            margin-top: 25px;
+        }
+
+        .result-card {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            border-color: #4299E1;
+            transform: translateY(-2px);
+        }
+
+        .result-card h3 {
+            color: #4299E1;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .result-card p {
+            color: #ccc;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .result-meta {
+            color: #888;
+            font-size: 0.8rem;
+            border-top: 1px solid #333;
+            padding-top: 12px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #4299E1;
+            font-size: 1rem;
+            padding: 15px;
+        }
+
+        .error {
+            background: rgba(244, 67, 54, 0.1);
+            color: #f44336;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+            text-align: center;
+            font-size: 13px;
+        }
+
+        /* Quick Search Suggestions */
+        .quick-search {
+            margin-top: 20px;
+            padding: 15px;
+            background: #2a2a2a;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+
+        .quick-search h4 {
+            color: #4299E1;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .quick-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .quick-btn {
+            padding: 8px 12px;
+            background: rgba(66, 153, 225, 0.1);
+            color: #4299E1;
+            border: 1px solid rgba(66, 153, 225, 0.3);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+        }
+
+        .quick-btn:hover {
+            background: rgba(66, 153, 225, 0.2);
+            transform: translateY(-1px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 220px;
+            }
+            .sidebar.collapsed {
+                width: 70px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+            }
+
+            .sidebar.collapsed {
+                width: 100%;
+                height: 70px;
+                overflow: hidden;
+            }
+
+            .sidebar.collapsed .sidebar-nav {
+                display: none;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .quick-buttons {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 15px;
+            }
+
+            .chat-container {
+                padding: 20px;
+            }
+
+            .result-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>🔒 Sentinel-Auth</h2>
+                <p>Welcome, {{ name }}</p>
+                <button class="sidebar-toggle">☰</button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/dashboard" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/section/wikipedia" class="nav-item active">
+                    <span class="nav-icon">🤖</span>
+                    <span>Wikipedia Chatbot</span>
+                </a>
+                <a href="/security-tools" class="nav-item">
+                    <span class="nav-icon">🔧</span>
+                    <span>Security Tools</span>
+                </a>
+                <a href="/ai-security-tools" class="nav-item">
+                    <span class="nav-icon">🧠</span>
+                    <span>AI Security Tools</span>
+                </a>
+                <a href="/prevention-tools" class="nav-item">
+                    <span class="nav-icon">🛡️</span>
+                    <span>Prevention Tools</span>
+                </a>
+                <a href="/data-visualization" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span>Data Visualization</span>
+                </a>
+                <a href="/logout" class="nav-item">
+                    <span class="nav-icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="chatbot-header">
+                <h1>🤖 Wikipedia AI Chatbot</h1>
+                <p>Smart search with real-time Wikipedia integration</p>
+            </div>
+
+            <div class="chat-container">
+                <div class="search-box">
+                    <input type="text" class="search-input" id="searchQuery" placeholder="Ask me anything about Wikipedia...">
+                    <button class="search-btn" onclick="searchWikipedia()">Search</button>
+                </div>
+
+                <!-- Quick Search Suggestions -->
+                <div class="quick-search">
+                    <h4>💡 Quick Search Suggestions</h4>
+                    <div class="quick-buttons">
+                        <button class="quick-btn" onclick="quickSearch('Artificial Intelligence')">AI</button>
+                        <button class="quick-btn" onclick="quickSearch('Machine Learning')">Machine Learning</button>
+                        <button class="quick-btn" onclick="quickSearch('Cybersecurity')">Cybersecurity</button>
+                        <button class="quick-btn" onclick="quickSearch('Quantum Computing')">Quantum Computing</button>
+                        <button class="quick-btn" onclick="quickSearch('Renewable Energy')">Renewable Energy</button>
+                        <button class="quick-btn" onclick="quickSearch('Space Exploration')">Space Exploration</button>
+                    </div>
+                </div>
+
+                <div id="searchResults" class="results-section">
+                    <div style="text-align: center; color: #888; padding: 30px; font-size: 13px;">
+                        <p>Enter a search term above to get Wikipedia results</p>
+                        <p style="margin-top: 8px; font-size: 12px;">Try searching for topics like "Artificial Intelligence", "History", or "Science"</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Searches -->
+            <div class="quick-search">
+                <h4>📚 How to Use</h4>
+                <div style="color: #ccc; font-size: 13px; line-height: 1.4;">
+                    <p>• Ask specific questions or search for general topics</p>
+                    <p>• Use natural language for better results</p>
+                    <p>• Click quick search buttons for instant results</p>
+                    <p>• Press Enter to search faster</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Collapsible Sidebar Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.querySelector('.sidebar');
+            const toggleBtn = document.querySelector('.sidebar-toggle');
+
+            if (toggleBtn && sidebar) {
+                toggleBtn.addEventListener('click', function() {
+                    sidebar.classList.toggle('collapsed');
+
+                    // Change button icon
+                    if (sidebar.classList.contains('collapsed')) {
+                        toggleBtn.innerHTML = '→';
+                        toggleBtn.title = 'Expand Sidebar';
+                    } else {
+                        toggleBtn.innerHTML = '☰';
+                        toggleBtn.title = 'Collapse Sidebar';
+                    }
+
+                    // Save state to localStorage
+                    localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+                });
+
+                // Load saved state
+                const savedState = localStorage.getItem('sidebarCollapsed');
+                if (savedState === 'true') {
+                    sidebar.classList.add('collapsed');
+                    toggleBtn.innerHTML = '→';
+                    toggleBtn.title = 'Expand Sidebar';
+                }
+            }
+        });
+
+        async function searchWikipedia() {
+            const query = document.getElementById('searchQuery').value;
+            const resultsDiv = document.getElementById('searchResults');
+
+            if (!query.trim()) {
+                resultsDiv.innerHTML = '<div class="error">Please enter a search term</div>';
+                return;
+            }
+
+            resultsDiv.innerHTML = '<div class="loading">🔍 Searching Wikipedia...</div>';
+
+            try {
+                const response = await fetch('/api/wiki_search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query: query })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    resultsDiv.innerHTML = `<div class="error">Error: ${data.error}</div>`;
+                    return;
+                }
+
+                let html = `<div class="result-card">
+                    <h3>${data.result}</h3>
+                </div>`;
+
+                if (data.results && data.results.length > 0) {
+                    data.results.forEach(result => {
+                        html += `
+                        <div class="result-card">
+                            <h3>${result.index}. ${result.title}</h3>
+                            <p>${result.summary}</p>
+                            <div class="result-meta">
+                                📚 Wikipedia Article
+                            </div>
+                        </div>`;
+                    });
+                }
+
+                resultsDiv.innerHTML = html;
+
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="error">Network error: ${error.message}</div>`;
+            }
+        }
+
+        // Quick search function
+        function quickSearch(topic) {
+            document.getElementById('searchQuery').value = topic;
+            searchWikipedia();
+        }
+
+        // Enter key support
+        document.getElementById('searchQuery').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchWikipedia();
+            }
+        });
+
+        // Add some sample data for demonstration
+        document.addEventListener('DOMContentLoaded', function() {
+            // You can add any initialization code here
+        });
+    </script>
+</body>
+</html>

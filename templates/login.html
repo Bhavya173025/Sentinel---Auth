@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel-Auth - Protecting Your Digital Universe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0c0c2b 0%, #1a1a3e 50%, #2d1b69 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            overflow-x: hidden;
+            position: relative;
+            font-size: 14px; /* Reduced from 16px */
+        }
+
+        /* Animated Stars Background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+
+        /* Shooting Stars */
+        .shooting-star {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, white);
+            height: 1px; /* Reduced from 2px */
+            animation: shoot var(--shoot-duration) linear infinite;
+        }
+
+        @keyframes shoot {
+            0% { transform: translateX(-100px) translateY(-100px) rotate(45deg); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateX(100vw) translateY(100vh) rotate(45deg); opacity: 0; }
+        }
+
+        .container {
+            max-width: 1100px; /* Reduced from 1200px */
+            margin: 0 auto;
+            padding: 30px 20px; /* Reduced from 40px 20px */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px; /* Reduced from 40px */
+            padding: 15px; /* Reduced from 20px */
+        }
+
+        .logo {
+            font-size: 2.8rem; /* Reduced from 3.5rem */
+            margin-bottom: 8px; /* Reduced from 10px */
+            background: linear-gradient(45deg, #6B46C1, #4299E1, #ED64A6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 8px #6B46C1); } /* Reduced from 10px */
+            to { filter: drop-shadow(0 0 15px #4299E1); } /* Reduced from 20px */
+        }
+
+        .tagline {
+            font-size: 1.1rem; /* Reduced from 1.3rem */
+            color: #A0A0D0;
+            margin-bottom: 8px; /* Reduced from 10px */
+        }
+
+        /* Main Content Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 350px; /* Reduced from 400px */
+            gap: 40px; /* Reduced from 50px */
+            align-items: center;
+            flex: 1;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            padding: 25px; /* Reduced from 30px */
+        }
+
+        .hero-title {
+            font-size: 2.4rem; /* Reduced from 3rem */
+            margin-bottom: 15px; /* Reduced from 20px */
+            background: linear-gradient(45deg, #fff, #A0A0D0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1rem; /* Reduced from 1.2rem */
+            color: #B0B0E0;
+            margin-bottom: 25px; /* Reduced from 30px */
+            line-height: 1.5; /* Reduced from 1.6 */
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px; /* Reduced from 20px */
+            margin-bottom: 30px; /* Reduced from 40px */
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px; /* Reduced from 20px */
+            border-radius: 12px; /* Reduced from 15px */
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-3px); /* Reduced from 5px */
+            border-color: #6B46C1;
+            box-shadow: 0 8px 20px rgba(107, 70, 193, 0.3); /* Reduced from 10px 30px */
+        }
+
+        .feature-icon {
+            font-size: 1.6rem; /* Reduced from 2rem */
+            margin-bottom: 8px; /* Reduced from 10px */
+        }
+
+        .feature-text {
+            color: #ccc;
+            font-size: 0.8rem; /* Reduced from 0.9rem */
+        }
+
+        /* Login Card */
+        .login-card {
+            background: rgba(26, 32, 44, 0.9);
+            backdrop-filter: blur(20px);
+            padding: 30px 25px; /* Reduced from 40px 30px */
+            border-radius: 15px; /* Reduced from 20px */
+            border: 1px solid rgba(107, 70, 193, 0.3);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3); /* Reduced from 20px 40px */
+        }
+
+        .login-card h2 {
+            text-align: center;
+            margin-bottom: 25px; /* Reduced from 30px */
+            color: #fff;
+            font-size: 1.3rem; /* Reduced from 1.5rem */
+        }
+
+        .form-group {
+            margin-bottom: 15px; /* Reduced from 20px */
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px; /* Reduced from 8px */
+            color: #B0B0E0;
+            font-weight: 500;
+            font-size: 13px; /* Reduced from 15px */
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px; /* Reduced from 14px 16px */
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px; /* Reduced from 10px */
+            color: #fff;
+            font-size: 13px; /* Reduced from 15px */
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #6B46C1;
+            box-shadow: 0 0 0 2px rgba(107, 70, 193, 0.2); /* Reduced from 3px */
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .form-group input::placeholder {
+            color: #888;
+            font-size: 12px; /* Reduced from 14px */
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px; /* Reduced from 14px */
+            background: linear-gradient(135deg, #6B46C1, #4299E1);
+            color: white;
+            border: none;
+            border-radius: 8px; /* Reduced from 10px */
+            font-size: 14px; /* Reduced from 16px */
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px; /* Reduced from 10px */
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(107, 70, 193, 0.4); /* Reduced from 8px 25px */
+            background: linear-gradient(135deg, #7c53e6, #4da8ff);
+        }
+
+        /* Security Notice */
+        .security-notice {
+            margin-top: 20px; /* Reduced from 25px */
+            padding: 12px; /* Reduced from 15px */
+            background: rgba(107, 70, 193, 0.1);
+            border-radius: 8px; /* Reduced from 10px */
+            border: 1px solid rgba(107, 70, 193, 0.3);
+            text-align: center;
+        }
+
+        .security-notice p {
+            color: #B0B0E0;
+            font-size: 0.8rem; /* Reduced from 0.9rem */
+            margin: 0;
+        }
+
+        /* Flash Messages */
+        .flash-messages {
+            margin-bottom: 15px; /* Reduced from 20px */
+        }
+
+        .flash-success {
+            background: rgba(72, 187, 120, 0.1);
+            color: #48BB78;
+            padding: 10px; /* Reduced from 12px */
+            border-radius: 6px; /* Reduced from 8px */
+            border: 1px solid rgba(72, 187, 120, 0.3);
+            font-size: 12px; /* Reduced from 14px */
+        }
+
+        .flash-error {
+            background: rgba(245, 101, 101, 0.1);
+            color: #F56565;
+            padding: 10px; /* Reduced from 12px */
+            border-radius: 6px; /* Reduced from 8px */
+            border: 1px solid rgba(245, 101, 101, 0.3);
+            font-size: 12px; /* Reduced from 14px */
+        }
+
+        /* Floating Astronaut */
+        .astronaut {
+            position: fixed;
+            bottom: 40px; /* Reduced from 50px */
+            right: 40px; /* Reduced from 50px */
+            font-size: 3.2rem; /* Reduced from 4rem */
+            animation: float 6s ease-in-out infinite;
+            filter: drop-shadow(0 0 8px rgba(107, 70, 193, 0.5)); /* Reduced from 10px */
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); } /* Reduced from 20px */
+        }
+
+        /* Responsive Design - Desktop Focused */
+        @media (max-width: 1024px) {
+            .container {
+                max-width: 900px;
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr 320px;
+                gap: 30px;
+            }
+        }
+
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+                gap: 25px; /* Reduced from 30px */
+            }
+
+            .hero-title {
+                font-size: 2rem; /* Reduced from 2.5rem */
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .astronaut {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            .logo {
+                font-size: 2rem; /* Reduced from 2.5rem */
+            }
+
+            .hero-title {
+                font-size: 1.6rem; /* Reduced from 2rem */
+            }
+
+            .login-card {
+                padding: 25px 20px; /* Reduced from 30px 20px */
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Stars Background -->
+    <div class="stars" id="stars"></div>
+
+    <!-- Floating Astronaut -->
+    <div class="astronaut">👩🚀</div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">🚀 Sentinel-Auth</div>
+            <div class="tagline">Protecting Your Digital Universe</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-grid">
+            <!-- Hero Section -->
+            <div class="hero-section">
+                <h1 class="hero-title">
+                    Explore the Cosmos<br>
+                    of Security
+                </h1>
+                <p class="hero-subtitle">
+                    Welcome to your mission control for digital protection.
+                    Where advanced threat detection meets the beauty of the cosmos.
+                    Secure your digital galaxy with AI-powered security tools.
+                </p>
+
+                <!-- Features Grid -->
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🛡️</div>
+                        <div class="feature-text">Advanced Threat Prevention</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🤖</div>
+                        <div class="feature-text">AI-Powered Security</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <div class="feature-text">Beautiful Analytics</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🚀</div>
+                        <div class="feature-text">Lightning Fast</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Login Card -->
+            <div class="login-card">
+                <h2>🚀 Launch Mission</h2>
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-messages">
+                            {% for category, message in messages %}
+                                <div class="flash-{{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form action="/login" method="POST">
+                    <div class="form-group">
+                        <label for="username">Astronaut ID</label>
+                        <input type="text" id="username" name="username" placeholder="Enter your username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Mission Code</label>
+                        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                    </div>
+
+                    <button type="submit" class="login-btn">🚀 Launch to Dashboard</button>
+                </form>
+
+                <div class="security-notice">
+                    <p>🔐 Secure Authentication Required</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create animated stars
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 120; /* Reduced from 150 */
+
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+
+                // Random properties
+                const size = Math.random() * 1.5 + 0.8; /* Reduced from 2+1 */
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const duration = Math.random() * 3 + 2;
+
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${posX}%`;
+                star.style.top = `${posY}%`;
+                star.style.setProperty('--duration', `${duration}s`);
+
+                starsContainer.appendChild(star);
+            }
+
+            // Create shooting stars
+            createShootingStars();
+        }
+
+        function createShootingStars() {
+            const starsContainer = document.getElementById('stars');
+            const shootCount = 2; /* Reduced from 3 */
+
+            for (let i = 0; i < shootCount; i++) {
+                const shooter = document.createElement('div');
+                shooter.className = 'shooting-star';
+
+                const delay = Math.random() * 15;
+                const duration = Math.random() * 2 + 1;
+
+                shooter.style.animationDelay = `${delay}s`;
+                shooter.style.setProperty('--shoot-duration', `${duration}s`);
+
+                starsContainer.appendChild(shooter);
+            }
+        }
+
+        // Initialize stars when page loads
+        document.addEventListener('DOMContentLoaded', createStars);
+
+        // Add floating animation to feature cards on hover
+        document.querySelectorAll('.feature-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-8px) scale(1.03)'; /* Reduced from 10px and 1.05 */
+            });
+
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(-3px) scale(1)'; /* Reduced from 5px */
+            });
+        });
+    </script>
+</body>
+</html>

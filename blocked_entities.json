@@ -1,0 +1,11 @@
+{
+  "ips": [
+    "192.168.99.99"
+  ],
+  "domains": [
+    "test-malicious-site.com",
+    "https://embeyvally.in/?srsltid=AfmBOoppvoPGiNc86yCT3xbxhGiduq4KdhDT-1cfViiGMUlTx5Ju1cr6",
+    "login-verify-account-secure.banking-update.tk"
+  ],
+  "urls": []
+}

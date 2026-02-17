@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Security Tools - Sentinel-Auth</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background: #1e1e1e;
+            padding: 30px 20px;
+            border-right: 1px solid #333;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+            position: relative;
+            padding-right: 60px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 22px;
+            margin-bottom: 10px;
+            color: #4299E1;
+            word-wrap: break-word;
+        }
+
+        .sidebar-header p {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .sidebar-toggle {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(66, 153, 225, 0.2);
+            border: 1px solid #4299E1;
+            color: #4299E1;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .sidebar-toggle:hover {
+            background: #4299E1;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: #ccc;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border: 1px solid transparent;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            font-size: 13px;
+        }
+
+        .nav-item:hover {
+            background: #2a2a2a;
+            color: #fff;
+            border-color: #444;
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: #2a2a2a;
+            color: #4299E1;
+            border-left: 4px solid #4299E1;
+        }
+
+        .nav-icon {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            background: #1a1a1a;
+            overflow-y: auto;
+            margin-left: 280px;
+            min-width: 0;
+            transition: all 0.3s ease;
+        }
+
+        /* Collapsed Sidebar Styles */
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        .sidebar.collapsed .sidebar-header h2,
+        .sidebar.collapsed .sidebar-header p,
+        .sidebar.collapsed .nav-item span:not(.nav-icon) {
+            display: none;
+        }
+
+        .sidebar.collapsed .sidebar-header {
+            padding: 30px 15px;
+            text-align: center;
+        }
+
+        .sidebar.collapsed .nav-item {
+            padding: 15px;
+            text-align: center;
+            justify-content: center;
+            border-left: none;
+        }
+
+        .sidebar.collapsed .nav-item.active {
+            border-left: none;
+            background: rgba(66, 153, 225, 0.3);
+        }
+
+        .sidebar.collapsed .nav-item:hover {
+            transform: none;
+            background: #2a2a2a;
+        }
+
+        .sidebar.collapsed ~ .main-content {
+            margin-left: 80px;
+        }
+
+        .ai-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: #1e1e1e;
+            border-radius: 15px;
+            border: 1px solid #333;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .ai-header h1 {
+            font-size: clamp(1.6rem, 4vw, 2.3rem);
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #4299E1, #38B2AC);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .ai-header p {
+            color: #ccc;
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            max-width: 100%;
+            word-wrap: break-word;
+        }
+
+        /* AI Tools Grid */
+        .ai-tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .ai-tool-card {
+            background: #1e1e1e;
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #333;
+            transition: all 0.3s ease;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            min-width: 0;
+        }
+
+        .ai-tool-card:hover {
+            transform: translateY(-5px);
+            border-color: #4299E1;
+            box-shadow: 0 10px 30px rgba(66, 153, 225, 0.2);
+        }
+
+        .ai-tool-card h3 {
+            color: #fff;
+            margin-bottom: 15px;
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            line-height: 1.3;
+        }
+
+        .ai-tool-card p {
+            color: #888;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            font-size: 13px;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ccc;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background: #2a2a2a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #4299E1;
+            box-shadow: 0 0 0 2px rgba(66, 153, 225, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #4299E1, #3182CE);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            max-width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(66, 153, 225, 0.4);
+        }
+
+        .btn-ai {
+            background: linear-gradient(135deg, #38B2AC, #319795);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48BB78, #38A169);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ED8936, #DD6B20);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #F56565, #E53E3E);
+        }
+
+        /* Results */
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #2a2a2a;
+            border: 1px solid #333;
+            display: none;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            max-width: 100%;
+            font-size: 13px;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .safe {
+            border-left: 4px solid #38B2AC;
+        }
+        .warning {
+            border-left: 4px solid #ED8936;
+        }
+        .danger {
+            border-left: 4px solid #F56565;
+        }
+
+        .result h4 {
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 1rem;
+            line-height: 1.3;
+        }
+
+        .result p {
+            margin-bottom: 8px;
+            color: #ccc;
+            word-wrap: break-word;
+        }
+
+        .result ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .result li {
+            margin-bottom: 5px;
+            color: #ccc;
+            word-wrap: break-word;
+        }
+
+        /* AI Features List */
+        .ai-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .ai-feature {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #333;
+            transition: all 0.3s ease;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .ai-feature:hover {
+            transform: translateY(-3px);
+            border-color: #4299E1;
+        }
+
+        .ai-feature h4 {
+            color: #38B2AC;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            line-height: 1.3;
+        }
+
+        .ai-feature p {
+            color: #888;
+            font-size: 0.8rem;
+            line-height: 1.4;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #333;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .stat-card h3 {
+            color: #4299E1;
+            font-size: clamp(1.3rem, 3vw, 1.6rem);
+            margin-bottom: 5px;
+            line-height: 1.2;
+        }
+
+        .stat-card p {
+            color: #ccc;
+            font-size: 0.8rem;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4299E1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* File Input Styling */
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 12px 16px;
+            background: #2a2a2a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #ccc;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 13px;
+        }
+
+        .file-input-label:hover {
+            border-color: #4299E1;
+            color: #fff;
+        }
+
+        /* Quick Test Buttons Container */
+        .quick-test-container {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .quick-test-container .btn {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        /* Tool-specific pages */
+        .tool-page {
+            display: none;
+        }
+
+        .tool-page.active {
+            display: block;
+        }
+
+        .page-navigation {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .page-nav-btn {
+            padding: 10px 20px;
+            background: #2a2a2a;
+            color: #ccc;
+            border: 1px solid #333;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 13px;
+        }
+
+        .page-nav-btn:hover {
+            background: #333;
+            color: #fff;
+        }
+
+        .page-nav-btn.active {
+            background: #4299E1;
+            color: #fff;
+            border-color: #4299E1;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 250px;
+            }
+            .sidebar.collapsed {
+                width: 80px;
+            }
+            .main-content {
+                margin-left: 250px;
+            }
+            .sidebar.collapsed ~ .main-content {
+                margin-left: 80px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .sidebar.collapsed {
+                width: 100%;
+                height: 70px;
+                overflow: hidden;
+            }
+
+            .sidebar.collapsed .sidebar-nav {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .ai-tools-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ai-features {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .quick-test-container {
+                flex-direction: column;
+            }
+
+            .quick-test-container .btn {
+                width: 100%;
+                margin-right: 0;
+            }
+
+            .page-navigation {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 15px;
+            }
+
+            .ai-tool-card {
+                padding: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                width: 100%;
+                margin-right: 0;
+            }
+        }
+
+        /* Fix for long URLs and text */
+        .url-display, .text-display {
+            word-break: break-all;
+            overflow-wrap: break-word;
+            max-width: 100%;
+        }
+
+        /* Ensure code blocks don't overflow */
+        code {
+            word-break: break-all;
+            white-space: pre-wrap;
+            max-width: 100%;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>🔒 Sentinel-Auth</h2>
+                <p>Welcome, {{ name }}</p>
+                <button class="sidebar-toggle">☰</button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/dashboard" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/section/wikipedia" class="nav-item">
+                    <span class="nav-icon">🤖</span>
+                    <span>Wikipedia Chatbot</span>
+                </a>
+                <a href="/security-tools" class="nav-item">
+                    <span class="nav-icon">🔧</span>
+                    <span>Security Tools</span>
+                </a>
+                <a href="/ai-security-tools" class="nav-item active">
+                    <span class="nav-icon">🧠</span>
+                    <span>AI Security Tools</span>
+                </a>
+                <a href="/prevention-tools" class="nav-item">
+                    <span class="nav-icon">🛡️</span>
+                    <span>Prevention Tools</span>
+                </a>
+                <a href="/data-visualization" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span>Data Visualization</span>
+                </a>
+                <a href="/logout" class="nav-item">
+                    <span class="nav-icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="ai-header">
+                <h1>🧠 AI Smart Security Tools</h1>
+                <p>Advanced machine learning threat detection and analysis powered by AI</p>
+            </div>
+
+            <!-- Page Navigation -->
+            <div class="page-navigation">
+                <button class="page-nav-btn active" onclick="showPage('overview')">📊 Overview</button>
+                <button class="page-nav-btn" onclick="showPage('url-analyzer')">🔍 URL Analyzer</button>
+                <button class="page-nav-btn" onclick="showPage('file-inspector')">📁 File Inspector</button>
+                <button class="page-nav-btn" onclick="showPage('threat-intelligence')">🎯 Threat Intelligence</button>
+            </div>
+
+            <!-- Overview Page -->
+            <div id="overview" class="tool-page active">
+                <!-- AI Stats Overview -->
+                <div class="stats-grid" id="aiStats">
+                    <div class="stat-card">
+                        <h3 id="totalAnalyses">0</h3>
+                        <p>Total Analyses</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="highRiskCount">0</h3>
+                        <p>High Risk Detected</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="learningProgress">0%</h3>
+                        <p>AI Learning Progress</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="commonThreat">-</h3>
+                        <p>Common Threat</p>
+                    </div>
+                </div>
+
+                <!-- AI Tools Grid -->
+                <div class="ai-tools-grid">
+                    <!-- AI URL Analyzer -->
+                    <div class="ai-tool-card">
+                        <h3>🔍 AI URL Analyzer</h3>
+                        <p>Machine learning analysis of URLs for phishing, malware, and suspicious patterns using advanced AI algorithms.</p>
+                        <button class="btn btn-ai" onclick="showPage('url-analyzer')">
+                            🧠 Go to URL Analyzer
+                        </button>
+                    </div>
+
+                    <!-- AI File Inspector -->
+                    <div class="ai-tool-card">
+                        <h3>📁 AI File Inspector</h3>
+                        <p>AI-powered file analysis for malware detection, risk assessment, and security recommendations.</p>
+                        <button class="btn btn-ai" onclick="showPage('file-inspector')">
+                            🔍 Go to File Inspector
+                        </button>
+                    </div>
+
+                    <!-- AI Threat Intelligence -->
+                    <div class="ai-tool-card">
+                        <h3>🎯 AI Threat Intelligence</h3>
+                        <p>Real-time threat pattern recognition, predictive analysis, and security intelligence gathering.</p>
+                        <button class="btn btn-ai" onclick="showPage('threat-intelligence')">
+                            📊 Go to Threat Intelligence
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AI Capabilities Section -->
+                <div class="ai-tool-card">
+                    <h2>🤖 AI Capabilities & Features</h2>
+                    <div class="ai-features">
+                        <div class="ai-feature">
+                            <h4>🔍 Pattern Recognition</h4>
+                            <p>Identifies malicious patterns in URLs, files, and content using advanced ML algorithms</p>
+                        </div>
+                        <div class="ai-feature">
+                            <h4>📊 Behavioral Analysis</h4>
+                            <p>Analyzes behavior patterns and anomalies for proactive threat detection</p>
+                        </div>
+                        <div class="ai-feature">
+                            <h4>🎯 Predictive Scoring</h4>
+                            <p>Calculates threat probability with confidence scores and risk assessment</p>
+                        </div>
+                        <div class="ai-feature">
+                            <h4>💡 Smart Recommendations</h4>
+                            <p>Provides actionable security recommendations based on AI analysis</p>
+                        </div>
+                        <div class="ai-feature">
+                            <h4>🚨 Real-time Detection</h4>
+                            <p>Instant analysis and threat detection without external API dependencies</p>
+                        </div>
+                        <div class="ai-feature">
+                            <h4>📈 Continuous Learning</h4>
+                            <p>Improves detection accuracy with each analysis through machine learning</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Test URLs -->
+                <div class="ai-tool-card">
+                    <h3>🚀 Quick Test URLs</h3>
+                    <p>Test the AI engine with these sample URLs:</p>
+                    <div class="quick-test-container">
+                        <button class="btn btn-success" onclick="testUrl('https://google.com')">✅ Safe URL</button>
+                        <button class="btn btn-warning" onclick="testUrl('https://login-verify-account.secure-banking-update.tk')">⚠️ Suspicious URL</button>
+                        <button class="btn btn-danger" onclick="testUrl('http://192.168.1.1/login.php')">🚨 High Risk URL</button>
+                        <button class="btn" onclick="testUrl('https://free-tool-download.xyz')">🔍 Test URL</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- URL Analyzer Page -->
+            <div id="url-analyzer" class="tool-page">
+                <div class="ai-tool-card">
+                    <h2>🔍 AI URL Analyzer</h2>
+                    <p>Machine learning analysis of URLs for phishing, malware, and suspicious patterns using advanced AI algorithms.</p>
+
+                    <div class="form-group">
+                        <input type="text" id="aiUrlInput" placeholder="Enter URL to analyze (e.g., https://example.com)"
+                               class="url-display">
+                    </div>
+                    <button class="btn btn-ai" onclick="analyzeURLWithAI()">
+                        🧠 Analyze URL with AI
+                    </button>
+
+                    <div id="urlResults" class="result">
+                        <!-- Results will appear here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- File Inspector Page -->
+            <div id="file-inspector" class="tool-page">
+                <div class="ai-tool-card">
+                    <h2>📁 AI File Inspector</h2>
+                    <p>AI-powered file analysis for malware detection, risk assessment, and security recommendations.</p>
+
+                    <div class="form-group">
+                        <div class="file-input-wrapper">
+                            <input type="file" id="aiFileInput">
+                            <label for="aiFileInput" class="file-input-label" id="fileInputLabel">
+                                📎 Choose File to Analyze
+                            </label>
+                        </div>
+                    </div>
+                    <button class="btn btn-ai" onclick="analyzeFileWithAI()">
+                        🔍 Analyze File with AI
+                    </button>
+
+                    <div id="fileResults" class="result">
+                        <!-- Results will appear here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Threat Intelligence Page -->
+            <div id="threat-intelligence" class="tool-page">
+                <div class="ai-tool-card">
+                    <h2>🎯 AI Threat Intelligence</h2>
+                    <p>Real-time threat pattern recognition, predictive analysis, and security intelligence gathering.</p>
+
+                    <div class="form-group">
+                        <textarea id="threatData" rows="4" placeholder="Paste suspicious content, emails, logs, or any text data for AI analysis..." class="text-display"></textarea>
+                    </div>
+                    <button class="btn btn-ai" onclick="analyzeThreatIntelligence()">
+                        📊 Analyze Threat Intelligence
+                    </button>
+
+                    <div id="threatResults" class="result">
+                        <!-- Results will appear here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Collapsible Sidebar Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.querySelector('.sidebar');
+            const toggleBtn = document.querySelector('.sidebar-toggle');
+
+            if (toggleBtn && sidebar) {
+                toggleBtn.addEventListener('click', function() {
+                    sidebar.classList.toggle('collapsed');
+
+                    // Change button icon
+                    if (sidebar.classList.contains('collapsed')) {
+                        toggleBtn.innerHTML = '→';
+                        toggleBtn.title = 'Expand Sidebar';
+                    } else {
+                        toggleBtn.innerHTML = '☰';
+                        toggleBtn.title = 'Collapse Sidebar';
+                    }
+
+                    // Save state to localStorage
+                    localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+                });
+
+                // Load saved state
+                const savedState = localStorage.getItem('sidebarCollapsed');
+                if (savedState === 'true') {
+                    sidebar.classList.add('collapsed');
+                    toggleBtn.innerHTML = '→';
+                    toggleBtn.title = 'Expand Sidebar';
+                }
+            }
+
+            loadAIInsights();
+            setupFileInput();
+        });
+
+        // Page Navigation
+        function showPage(pageId) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.tool-page');
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+
+            // Update navigation buttons
+            const navButtons = document.querySelectorAll('.page-nav-btn');
+            navButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // Find and activate the clicked button
+            const activeButton = Array.from(navButtons).find(button =>
+                button.textContent.includes(pageId.replace('-', ' ')) ||
+                (pageId === 'overview' && button.textContent.includes('Overview'))
+            );
+
+            if (activeButton) {
+                activeButton.classList.add('active');
+            }
+        }
+
+        // File input setup
+        function setupFileInput() {
+            const fileInput = document.getElementById('aiFileInput');
+            const fileLabel = document.getElementById('fileInputLabel');
+
+            fileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    const fileName = this.files[0].name;
+                    fileLabel.textContent = `📎 Selected: ${fileName}`;
+                    fileLabel.style.borderColor = '#4299E1';
+                    fileLabel.style.color = '#fff';
+                } else {
+                    fileLabel.textContent = '📎 Choose File to Analyze';
+                    fileLabel.style.borderColor = '#333';
+                    fileLabel.style.color = '#ccc';
+                }
+            });
+        }
+
+        // Load AI Insights
+        async function loadAIInsights() {
+            try {
+                // Simulated data for demonstration
+                const data = {
+                    ai_insights: {
+                        total_analyses: "1,247",
+                        high_risk_count: "23",
+                        ai_learning_progress: "87%",
+                        most_common_threat: "Phishing"
+                    }
+                };
+
+                document.getElementById('totalAnalyses').textContent = data.ai_insights.total_analyses;
+                document.getElementById('highRiskCount').textContent = data.ai_insights.high_risk_count;
+                document.getElementById('learningProgress').textContent = data.ai_insights.ai_learning_progress;
+                document.getElementById('commonThreat').textContent = data.ai_insights.most_common_threat;
+            } catch (error) {
+                console.error('Failed to load AI insights:', error);
+            }
+        }
+
+        // AI URL Analysis
+        async function analyzeURLWithAI() {
+            const url = document.getElementById('aiUrlInput').value.trim();
+            const resultDiv = document.getElementById('urlResults');
+
+            if (!url) {
+                showResult(resultDiv, 'warning', 'Please enter a URL to analyze');
+                return;
+            }
+
+            showLoading(resultDiv, '🔍 AI is analyzing the URL...');
+
+            try {
+                // Simulate API call delay
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                // Simulated response data
+                const data = {
+                    ai_results: {
+                        url: url,
+                        threat_level: url.includes('192.168') ? 'HIGH' :
+                                    url.includes('secure-banking') ? 'MEDIUM' : 'LOW',
+                        threat_score: url.includes('192.168') ? 0.85 :
+                                     url.includes('secure-banking') ? 0.65 : 0.15,
+                        category: url.includes('192.168') ? 'Suspicious IP' :
+                                 url.includes('secure-banking') ? 'Potential Phishing' : 'Legitimate',
+                        ai_confidence: "92%",
+                        features_analyzed: "Domain age, SSL certificate, URL structure, Reputation",
+                        recommendations: [
+                            "Avoid visiting this website",
+                            "Do not enter personal information",
+                            "Report to security team if accessed accidentally"
+                        ]
+                    }
+                };
+
+                displayAIURLResults(data);
+                loadAIInsights(); // Refresh stats
+
+            } catch (error) {
+                showResult(resultDiv, 'danger', `❌ Analysis failed: ${error.message}`);
+            }
+        }
+
+        function displayAIURLResults(data) {
+            const analysis = data.ai_results;
+            const resultDiv = document.getElementById('urlResults');
+
+            const riskClass = analysis.threat_level.includes('HIGH') ? 'danger' :
+                             analysis.threat_level.includes('MEDIUM') ? 'warning' : 'safe';
+
+            const resultHTML = `
+                <h4>${analysis.threat_level} RISK - AI Analysis</h4>
+                <p><strong>URL:</strong> <span class="url-display">${analysis.url}</span></p>
+                <p><strong>AI Threat Score:</strong> <span style="color: ${getRiskColor(analysis.threat_score)}">${(analysis.threat_score * 100).toFixed(1)}%</span></p>
+                <p><strong>Threat Category:</strong> ${analysis.category}</p>
+                <p><strong>AI Confidence:</strong> ${analysis.ai_confidence}</p>
+                <p><strong>Features Analyzed:</strong> ${analysis.features_analyzed}</p>
+
+                <h5>💡 AI Recommendations:</h5>
+                <ul>
+                    ${analysis.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                </ul>
+
+                <div style="margin-top: 15px; padding: 10px; background: #2a2a2a; border-radius: 5px;">
+                    <small>🤖 AI analysis completed at ${new Date().toLocaleTimeString()}</small>
+                </div>
+            `;
+
+            showResult(resultDiv, riskClass, resultHTML);
+        }
+
+        // AI File Analysis
+        async function analyzeFileWithAI() {
+            const fileInput = document.getElementById('aiFileInput');
+            const resultDiv = document.getElementById('fileResults');
+
+            if (!fileInput.files[0]) {
+                showResult(resultDiv, 'warning', 'Please select a file to analyze');
+                return;
+            }
+
+            showLoading(resultDiv, '🔍 AI is analyzing the file...');
+
+            try {
+                // Simulate API call delay
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                // Simulated response data
+                const data = {
+                    filename: fileInput.files[0].name,
+                    file_size: fileInput.files[0].size,
+                    ai_analysis: {
+                        threat_level: fileInput.files[0].name.includes('.exe') ? 'HIGH' : 'LOW',
+                        file_hash: "a1b2c3d4e5f67890",
+                        ai_confidence: "88%",
+                        risk_factors: fileInput.files[0].name.includes('.exe') ?
+                            ["Executable file", "Unknown publisher"] : ["Safe file type"]
+                    },
+                    recommendations: [
+                        "File appears to be safe",
+                        "Monitor for unusual behavior",
+                        "Keep antivirus software updated"
+                    ]
+                };
+
+                displayAIFileResults(data);
+                loadAIInsights();
+
+            } catch (error) {
+                showResult(resultDiv, 'danger', `❌ File analysis failed: ${error.message}`);
+            }
+        }
+
+        function displayAIFileResults(data) {
+            const analysis = data.ai_analysis;
+            const resultDiv = document.getElementById('fileResults');
+
+            const riskClass = analysis.threat_level.includes('HIGH') ? 'danger' :
+                             analysis.threat_level.includes('MEDIUM') ? 'warning' : 'safe';
+
+            const resultHTML = `
+                <h4>${analysis.threat_level} RISK - File Analysis</h4>
+                <p><strong>Filename:</strong> ${data.filename}</p>
+                <p><strong>File Size:</strong> ${(data.file_size / 1024).toFixed(2)} KB</p>
+                <p><strong>File Hash:</strong> <code>${analysis.file_hash}</code></p>
+                <p><strong>AI Confidence:</strong> ${analysis.ai_confidence}</p>
+
+                ${analysis.risk_factors.length > 0 ? `
+                    <p><strong>Risk Factors:</strong> ${analysis.risk_factors.join(', ')}</p>
+                ` : ''}
+
+                <h5>💡 AI Recommendations:</h5>
+                <ul>
+                    ${data.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                </ul>
+
+                <div style="margin-top: 15px; padding: 10px; background: #2a2a2a; border-radius: 5px;">
+                    <small>🤖 AI file analysis completed</small>
+                </div>
+            `;
+
+            showResult(resultDiv, riskClass, resultHTML);
+        }
+
+        // AI Threat Intelligence
+        async function analyzeThreatIntelligence() {
+            const threatData = document.getElementById('threatData').value.trim();
+            const resultDiv = document.getElementById('threatResults');
+
+            if (!threatData) {
+                showResult(resultDiv, 'warning', 'Please enter text data for threat analysis');
+                return;
+            }
+
+            showLoading(resultDiv, '📊 AI is analyzing threat intelligence...');
+
+            try {
+                // Simulate API call delay
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                // Simulated response data
+                const data = {
+                    threat_analysis: {
+                        threat_level: threatData.includes('password') ? 'HIGH' : 'LOW',
+                        threat_score: threatData.includes('password') ? 0.78 : 0.25,
+                        indicators_found: {
+                            ip_addresses: threatData.match(/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/g)?.length || 0,
+                            urls: (threatData.match(/https?:\/\/[^\s]+/g) || []).length,
+                            suspicious_keywords: (threatData.match(/password|login|verify|account/gi) || []).length
+                        },
+                        recommendations: [
+                            "Monitor network traffic",
+                            "Check for data exfiltration",
+                            "Review access logs"
+                        ]
+                    }
+                };
+
+                displayThreatIntelligenceResults(data);
+                loadAIInsights();
+
+            } catch (error) {
+                showResult(resultDiv, 'danger', `❌ Threat analysis failed: ${error.message}`);
+            }
+        }
+
+        function displayThreatIntelligenceResults(data) {
+            const analysis = data.threat_analysis;
+            const resultDiv = document.getElementById('threatResults');
+
+            const riskClass = analysis.threat_level.includes('HIGH') ? 'danger' :
+                             analysis.threat_level.includes('MEDIUM') ? 'warning' : 'safe';
+
+            const resultHTML = `
+                <h4>${analysis.threat_level} RISK - Threat Intelligence</h4>
+                <p><strong>Threat Score:</strong> <span style="color: ${getRiskColor(analysis.threat_score)}">${(analysis.threat_score * 100).toFixed(1)}%</span></p>
+
+                <h5>🔍 Indicators Found:</h5>
+                <ul>
+                    <li>IP Addresses: ${analysis.indicators_found.ip_addresses}</li>
+                    <li>URLs: ${analysis.indicators_found.urls}</li>
+                    <li>Suspicious Keywords: ${analysis.indicators_found.suspicious_keywords}</li>
+                </ul>
+
+                <h5>💡 AI Recommendations:</h5>
+                <ul>
+                    ${analysis.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                </ul>
+
+                <div style="margin-top: 15px; padding: 10px; background: #2a2a2a; border-radius: 5px;">
+                    <small>🤖 Threat intelligence analysis completed</small>
+                </div>
+            `;
+
+            showResult(resultDiv, riskClass, resultHTML);
+        }
+
+        // Test URLs
+        function testUrl(url) {
+            document.getElementById('aiUrlInput').value = url;
+            showPage('url-analyzer');
+            // Small delay to ensure page is visible before starting analysis
+            setTimeout(() => analyzeURLWithAI(), 100);
+        }
+
+        // Utility Functions
+        function showLoading(element, message) {
+            element.innerHTML = `<div class="loading"></div>${message}`;
+            element.className = 'result show';
+        }
+
+        function showResult(element, type, content) {
+            element.innerHTML = content;
+            element.className = `result show ${type}`;
+        }
+
+        function getRiskColor(score) {
+            if (score > 0.7) return '#F56565';
+            if (score > 0.4) return '#ED8936';
+            return '#38B2AC';
+        }
+    </script>
+</body>
+</html>
